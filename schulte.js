@@ -15,11 +15,12 @@
     "∞", "√", "≈", "≠", "±", "÷", "∂", "∇", "∫", "∠", "⊥", "≡", "≤", "≥", "∝", "♯", "⊕", "¤", "∅", "∈", "∪"
   ];
 
-  const STORAGE_PREFIX = "schulte-best-v1";
+  const STORAGE_PREFIX = "schulte-best-v2";
   const DEFAULTS = {
     size: 5,
     type: "numeric",
     order: "forward",
+    difficulty: "hard",
     shuffle: true
   };
 
@@ -33,6 +34,8 @@
   const sizeGrid = $("s-size-grid");
   const typeSegment = $("s-type-segment");
   const orderSegment = $("s-order-segment");
+  const difficultySegment = $("s-difficulty-segment");
+  const difficultyHintEl = $("s-difficulty-hint");
   const shuffleSegment = $("s-shuffle-segment");
   const settingsRecordEl = $("s-settings-record");
 
@@ -60,6 +63,7 @@
     size: DEFAULTS.size,
     type: DEFAULTS.type,
     order: DEFAULTS.order,
+    difficulty: DEFAULTS.difficulty,
     shuffle: DEFAULTS.shuffle
   };
 
@@ -72,6 +76,7 @@
   let startTimeMs = 0;
   let elapsedMs = 0;
   let timerId = 0;
+  let hardShuffleTimer = 0;
   let lastFocusedBeforeModal = null;
 
   // ---------- Utilities ----------
@@ -106,6 +111,10 @@
     return "Случайный порядок";
   }
 
+  function difficultyLabel(difficulty) {
+    return difficulty === "easy" ? "Легко" : "Сложно";
+  }
+
   function shuffleLabel(shuffle) {
     return shuffle ? "перемешивание" : "без перемешивания";
   }
@@ -115,7 +124,7 @@
   }
 
   function settingsKey(s) {
-    return STORAGE_PREFIX + ":" + s.size + ":" + s.type + ":" + s.order;
+    return STORAGE_PREFIX + ":" + s.size + ":" + s.type + ":" + s.order + ":" + s.difficulty;
   }
 
   function readRecord(s) {
@@ -141,7 +150,7 @@
   // ---------- Settings / UI sync ----------
   function updateHeader() {
     badgeEl.textContent = settings.size + " × " + settings.size;
-    subtitleEl.textContent = "Таблица Шульте · " + typeLabel(settings.type) + " · " + orderLabel(settings.order).toLowerCase();
+    subtitleEl.textContent = typeLabel(settings.type) + " · " + orderLabel(settings.order) + " · " + difficultyLabel(settings.difficulty);
   }
 
   function updateSettingsRecord() {
@@ -159,10 +168,23 @@
   }
 
   function syncSettingsUI() {
+    const hardMode = settings.difficulty === "hard";
+
     syncPickGroup(sizeGrid, "size", settings.size);
     syncPickGroup(typeSegment, "type", settings.type);
     syncPickGroup(orderSegment, "order", settings.order);
-    syncPickGroup(shuffleSegment, "shuffle", settings.shuffle ? "on" : "off");
+    syncPickGroup(difficultySegment, "difficulty", settings.difficulty);
+    syncPickGroup(shuffleSegment, "shuffle", hardMode ? "on" : (settings.shuffle ? "on" : "off"));
+
+    shuffleSegment.querySelectorAll(".s-pick").forEach((btn) => {
+      btn.disabled = hardMode;
+      btn.setAttribute("aria-disabled", hardMode ? "true" : "false");
+    });
+
+    difficultyHintEl.textContent = hardMode
+      ? "Сложно: без подсветки, новая раскладка после каждого нажатия."
+      : "Легко: найденные символы подсвечиваются и остаются на месте.";
+
     updateHeader();
     updateSettingsRecord();
   }
@@ -191,6 +213,11 @@
         ? btn.dataset.order
         : "forward";
       setSetting("order", order);
+      return;
+    }
+    if (btn.dataset.difficulty) {
+      const difficulty = btn.dataset.difficulty === "easy" ? "easy" : "hard";
+      setSetting("difficulty", difficulty);
       return;
     }
     if (btn.dataset.shuffle) {
@@ -337,16 +364,24 @@
 
   // ---------- Game flow ----------
   function clearWrongMarks() {
-    const wrongCells = boardEl.querySelectorAll(".s-cell.is-wrong");
+    const wrongCells = boardEl.querySelectorAll(".s-cell.is-wrong, .s-cell.is-wrong-shake");
     wrongCells.forEach((cell) => {
-      cell.classList.remove("is-wrong");
+      cell.classList.remove("is-wrong", "is-wrong-shake");
     });
+  }
+
+  function clearHardShuffleTimer() {
+    if (hardShuffleTimer) {
+      window.clearTimeout(hardShuffleTimer);
+      hardShuffleTimer = 0;
+    }
   }
 
   function discardRound() {
     running = false;
     finished = false;
     stopTimerInterval();
+    clearHardShuffleTimer();
     clearWrongMarks();
   }
 
@@ -390,6 +425,7 @@
   }
 
   function finishRound() {
+    clearHardShuffleTimer();
     stopTimer();
     finished = true;
     showResult();
@@ -415,14 +451,36 @@
     }
   }
 
+  function reshuffleAll() {
+    const cells = Array.from(boardEl.querySelectorAll(".s-cell"));
+    if (cells.length <= 1) return;
+
+    const values = cells.map((cell) => cell.dataset.value || "");
+    shuffleArray(values);
+    for (let i = 0; i < cells.length; i++) {
+      updateCellElement(cells[i], values[i]);
+    }
+  }
+
+  function scheduleHardReshuffle(delay) {
+    clearHardShuffleTimer();
+    hardShuffleTimer = window.setTimeout(() => {
+      hardShuffleTimer = 0;
+      if (running && !finished && settings.difficulty === "hard") {
+        reshuffleAll();
+      }
+    }, delay);
+  }
+
   // ---------- Interaction ----------
   function markWrong(cell) {
-    cell.classList.remove("is-wrong");
+    const wrongClass = settings.difficulty === "hard" ? "is-wrong-shake" : "is-wrong";
+    cell.classList.remove("is-wrong", "is-wrong-shake");
     // Restart the animation reliably.
     void cell.offsetWidth;
-    cell.classList.add("is-wrong");
+    cell.classList.add(wrongClass);
     window.setTimeout(() => {
-      cell.classList.remove("is-wrong");
+      cell.classList.remove(wrongClass);
     }, 280);
   }
 
@@ -438,15 +496,22 @@
     if (!running || finished) return;
     if (cell.classList.contains("is-found") || cell.disabled) return;
 
+    const hardMode = settings.difficulty === "hard";
     const value = cell.dataset.value || "";
     const expected = sequence[nextIndex];
 
     if (value !== expected) {
       markWrong(cell);
+      if (hardMode) {
+        scheduleHardReshuffle(170);
+      }
       return;
     }
 
-    markFound(cell);
+    if (!hardMode) {
+      markFound(cell);
+    }
+
     foundCount += 1;
     nextIndex += 1;
     updateProgress();
@@ -457,7 +522,9 @@
       return;
     }
 
-    if (settings.shuffle) {
+    if (hardMode) {
+      scheduleHardReshuffle(0);
+    } else if (settings.shuffle) {
       reshuffleRemaining();
     }
 
@@ -582,6 +649,7 @@
     sizeGrid.addEventListener("click", handleSettingsClick);
     typeSegment.addEventListener("click", handleSettingsClick);
     orderSegment.addEventListener("click", handleSettingsClick);
+    difficultySegment.addEventListener("click", handleSettingsClick);
     shuffleSegment.addEventListener("click", handleSettingsClick);
 
     startBtn.addEventListener("click", startRound);

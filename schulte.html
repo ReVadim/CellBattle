@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Найди число — Таблица Шульте</title>
+  <meta name="description" content="Таблица Шульте онлайн: находите числа и буквы по порядку на время. Два уровня сложности, настройка размера и рекорды.">
+  <title>Таблица Шульте — тренировка внимания</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="schulte.css">
@@ -14,10 +15,10 @@
     <header class="header s-header">
       <a class="s-back" href="index.html">← Все игры</a>
       <div class="header__row s-header__row">
-        <h1 class="title">Найди число</h1>
+        <h1 class="title">Таблица Шульте</h1>
         <span class="badge" id="s-badge">5 × 5</span>
       </div>
-      <p class="subtitle" id="s-subtitle">Таблица Шульте · Числовая · Прямой порядок</p>
+      <p class="subtitle" id="s-subtitle">Числовая · Прямой порядок · Сложно</p>
     </header>
 
     <section class="s-settings" id="s-settings" aria-label="Настройки игры">
@@ -56,6 +57,15 @@
             <button class="s-pick s-pick--seg" type="button" data-order="reverse" role="radio" aria-checked="false">Обратный</button>
             <button class="s-pick s-pick--seg" type="button" data-order="random" role="radio" aria-checked="false">Случайный</button>
           </div>
+        </div>
+
+        <div class="s-group">
+          <p class="s-group__label" id="s-difficulty-label">Уровень сложности</p>
+          <div class="s-segment" id="s-difficulty-segment" role="radiogroup" aria-labelledby="s-difficulty-label">
+            <button class="s-pick s-pick--seg" type="button" data-difficulty="easy" role="radio" aria-checked="false">Легко</button>
+            <button class="s-pick s-pick--seg is-active" type="button" data-difficulty="hard" role="radio" aria-checked="true">Сложно</button>
+          </div>
+          <p class="s-group__hint" id="s-difficulty-hint">Сложно: без подсветки, новая раскладка после каждого нажатия.</p>
         </div>
 
         <div class="s-group">
@@ -125,10 +135,11 @@
         </p>
         <h3 class="s-modal__subhead">Правила</h3>
         <ul class="s-modal__list">
-          <li>Выберите размер, тип символов и порядок поиска в настройках.</li>
+          <li>Выберите размер, тип символов, порядок и уровень сложности в настройках.</li>
           <li>Нажмите «Старт» — откроется поле и запустится таймер.</li>
           <li>Находите символы в указанной последовательности и нажимайте на них.</li>
-          <li>Ошибка подсвечивается, но штрафа по времени нет.</li>
+          <li>В режиме «Легко» найденные символы подсвечиваются и остаются на месте, а ошибка подсвечивается красным.</li>
+          <li>В режиме «Сложно» подсветки нет, а раскладка меняется после каждого нажатия.</li>
           <li>Цель — пройти всю таблицу за минимальное время.</li>
         </ul>
         <p class="s-modal__tip">
