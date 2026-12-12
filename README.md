@@ -120,9 +120,3 @@ assets/cover.png  — обложка «Коридорчиков»
 «Таблица Шульте» хранит лучшие результаты в `localStorage` браузера отдельно для каждой
 комбинации размера, типа символов, порядка и уровня сложности. Очистка данных сайта
 в браузере сбрасывает рекорды.
-
-## Автор
-
-- **@Re_Vadim**
-- GitHub: [github.com/revadim](https://github.com/revadim)
-- Репозиторий: [github.com/ReVadim/CellBattle](https://github.com/ReVadim/CellBattle)
