@@ -16,6 +16,7 @@
   ];
 
   const STORAGE_PREFIX = "schulte-best-v2";
+  const MISTAKE_LIMIT = 4; // 3 wrong attempts, the 4th ends the round
   const DEFAULTS = {
     size: 5,
     type: "numeric",
@@ -45,6 +46,7 @@
 
   const targetEl = $("s-target");
   const progressEl = $("s-progress");
+  const progressFillEl = $("s-progress-fill");
   const timerEl = $("s-timer");
 
   const infoOverlay = $("s-info-overlay");
@@ -52,6 +54,7 @@
   const infoOk = $("s-info-ok");
 
   const resultOverlay = $("s-result-overlay");
+  const resultTitleEl = $("s-result-title");
   const resultTimeEl = $("s-result-time");
   const resultRecordEl = $("s-result-record");
   const resultNewEl = $("s-result-new");
@@ -70,13 +73,13 @@
   let sequence = [];
   let boardValues = [];
   let foundCount = 0;
+  let wrongCount = 0;
   let nextIndex = 0;
   let running = false;
   let finished = false;
   let startTimeMs = 0;
   let elapsedMs = 0;
   let timerId = 0;
-  let hardShuffleTimer = 0;
   let lastFocusedBeforeModal = null;
 
   // ---------- Utilities ----------
@@ -174,15 +177,10 @@
     syncPickGroup(typeSegment, "type", settings.type);
     syncPickGroup(orderSegment, "order", settings.order);
     syncPickGroup(difficultySegment, "difficulty", settings.difficulty);
-    syncPickGroup(shuffleSegment, "shuffle", hardMode ? "on" : (settings.shuffle ? "on" : "off"));
-
-    shuffleSegment.querySelectorAll(".s-pick").forEach((btn) => {
-      btn.disabled = hardMode;
-      btn.setAttribute("aria-disabled", hardMode ? "true" : "false");
-    });
+    syncPickGroup(shuffleSegment, "shuffle", settings.shuffle ? "on" : "off");
 
     difficultyHintEl.textContent = hardMode
-      ? "Сложно: без подсветки, новая раскладка после каждого нажатия."
+      ? "Сложно: без подсветки и фиксации найденных символов."
       : "Легко: найденные символы подсвечиваются и остаются на месте.";
 
     updateHeader();
@@ -307,7 +305,11 @@
   }
 
   function updateProgress() {
-    progressEl.textContent = foundCount + " / " + totalCells();
+    const total = totalCells();
+    const percent = total > 0 ? (foundCount / total) * 100 : 0;
+
+    progressEl.textContent = foundCount + " / " + total;
+    progressFillEl.style.width = percent + "%";
   }
 
   function updateTimerDisplay() {
@@ -370,18 +372,11 @@
     });
   }
 
-  function clearHardShuffleTimer() {
-    if (hardShuffleTimer) {
-      window.clearTimeout(hardShuffleTimer);
-      hardShuffleTimer = 0;
-    }
-  }
-
   function discardRound() {
     running = false;
     finished = false;
+    wrongCount = 0;
     stopTimerInterval();
-    clearHardShuffleTimer();
     clearWrongMarks();
   }
 
@@ -392,6 +387,7 @@
     sequence = buildSequence();
     boardValues = buildBoardValues();
     foundCount = 0;
+    wrongCount = 0;
     nextIndex = 0;
     finished = false;
 
@@ -419,16 +415,15 @@
     sequence = [];
     boardValues = [];
     targetEl.textContent = "—";
-    progressEl.textContent = "0 / " + totalCells();
+    updateProgress();
     showSettingsScreen();
     startBtn.focus({ preventScroll: true });
   }
 
-  function finishRound() {
-    clearHardShuffleTimer();
+  function finishRound(failed = false) {
     stopTimer();
     finished = true;
-    showResult();
+    showResult(failed);
   }
 
   // ---------- Shuffle logic ----------
@@ -449,27 +444,6 @@
     for (let i = 0; i < remainingCells.length; i++) {
       updateCellElement(remainingCells[i], remainingValues[i]);
     }
-  }
-
-  function reshuffleAll() {
-    const cells = Array.from(boardEl.querySelectorAll(".s-cell"));
-    if (cells.length <= 1) return;
-
-    const values = cells.map((cell) => cell.dataset.value || "");
-    shuffleArray(values);
-    for (let i = 0; i < cells.length; i++) {
-      updateCellElement(cells[i], values[i]);
-    }
-  }
-
-  function scheduleHardReshuffle(delay) {
-    clearHardShuffleTimer();
-    hardShuffleTimer = window.setTimeout(() => {
-      hardShuffleTimer = 0;
-      if (running && !finished && settings.difficulty === "hard") {
-        reshuffleAll();
-      }
-    }, delay);
   }
 
   // ---------- Interaction ----------
@@ -502,11 +476,15 @@
 
     if (value !== expected) {
       markWrong(cell);
-      if (hardMode) {
-        scheduleHardReshuffle(170);
+      wrongCount += 1;
+
+      if (wrongCount >= MISTAKE_LIMIT) {
+        finishRound(true);
       }
       return;
     }
+
+    wrongCount = 0;
 
     if (!hardMode) {
       markFound(cell);
@@ -522,9 +500,8 @@
       return;
     }
 
-    if (hardMode) {
-      scheduleHardReshuffle(0);
-    } else if (settings.shuffle) {
+    if (settings.shuffle) {
+      // In easy mode found cells are skipped; in hard mode all cells are active.
       reshuffleRemaining();
     }
 
@@ -532,18 +509,28 @@
   }
 
   // ---------- Result ----------
-  function showResult() {
-    const recordBefore = readRecord(settings);
-    const isNewRecord = recordBefore === null || elapsedMs < recordBefore;
+  function showResult(failed) {
+    if (failed) {
+      resultTitleEl.textContent = "Попробуй ещё раз";
+      resultTimeEl.hidden = true;
+      resultRecordEl.hidden = true;
+      resultNewEl.hidden = true;
+    } else {
+      const recordBefore = readRecord(settings);
+      const isNewRecord = recordBefore === null || elapsedMs < recordBefore;
 
-    if (isNewRecord) {
-      writeRecord(settings, elapsedMs);
+      if (isNewRecord) {
+        writeRecord(settings, elapsedMs);
+      }
+
+      const best = readRecord(settings);
+      resultTitleEl.textContent = "Ваш результат";
+      resultTimeEl.hidden = false;
+      resultTimeEl.textContent = formatTime(elapsedMs);
+      resultRecordEl.hidden = false;
+      resultRecordEl.textContent = "Рекорд: " + (best === null ? "—" : formatTime(best));
+      resultNewEl.hidden = !isNewRecord;
     }
-
-    const best = readRecord(settings);
-    resultTimeEl.textContent = formatTime(elapsedMs);
-    resultRecordEl.textContent = "Рекорд: " + (best === null ? "—" : formatTime(best));
-    resultNewEl.hidden = !isNewRecord;
 
     updateSettingsRecord();
     openOverlay(resultOverlay);

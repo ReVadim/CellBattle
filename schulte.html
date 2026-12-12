@@ -74,6 +74,7 @@
             <button class="s-pick s-pick--seg is-active" type="button" data-shuffle="on" role="radio" aria-checked="true">Да</button>
             <button class="s-pick s-pick--seg" type="button" data-shuffle="off" role="radio" aria-checked="false">Нет</button>
           </div>
+          <p class="s-group__hint">В «Легко» — только не найденные, в «Сложно» — все.</p>
         </div>
 
         <div class="s-record">
@@ -91,17 +92,20 @@
     <section class="s-game" id="s-game" hidden aria-label="Игра">
       <div class="s-game-bar">
         <div class="s-game-bar__stats">
-          <div class="s-stat s-stat--target">
-            <span class="s-stat__label">Найдите</span>
-            <span class="s-stat__value s-stat__value--target" id="s-target" aria-live="polite">1</span>
-          </div>
-          <div class="s-stat">
-            <span class="s-stat__label">Прогресс</span>
-            <span class="s-stat__value" id="s-progress">0 / 25</span>
-          </div>
           <div class="s-stat">
             <span class="s-stat__label">Время</span>
             <span class="s-stat__value s-stat__value--time" id="s-timer">00:00</span>
+          </div>
+          <div class="s-stat s-stat--progress">
+            <span class="s-progress" id="s-progress-track" aria-hidden="true">
+              <span class="s-progress__fill" id="s-progress-fill"></span>
+            </span>
+            <span class="s-stat__label">Прогресс</span>
+            <span class="s-stat__value" id="s-progress">0 / 25</span>
+          </div>
+          <div class="s-stat s-stat--target">
+            <span class="s-stat__label">Найдите</span>
+            <span class="s-stat__value s-stat__value--target" id="s-target" aria-live="polite">1</span>
           </div>
         </div>
         <button class="btn btn--ghost btn--sm" id="s-back-settings-btn" type="button">Настройки</button>
@@ -139,7 +143,9 @@
           <li>Нажмите «Старт» — откроется поле и запустится таймер.</li>
           <li>Находите символы в указанной последовательности и нажимайте на них.</li>
           <li>В режиме «Легко» найденные символы подсвечиваются и остаются на месте, а ошибка подсвечивается красным.</li>
-          <li>В режиме «Сложно» подсветки нет, а раскладка меняется после каждого нажатия.</li>
+          <li>В режиме «Сложно» подсветки нет и найденные символы не фиксируются.</li>
+          <li>Перемешивание работает в обоих режимах и зависит от настройки.</li>
+          <li>Даётся 3 попытки: четвёртая ошибка подряд завершает игру. После правильного выбора счётчик ошибок обнуляется.</li>
           <li>Цель — пройти всю таблицу за минимальное время.</li>
         </ul>
         <p class="s-modal__tip">
