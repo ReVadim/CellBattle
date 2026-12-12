@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Найди число — Таблица Шульте</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="schulte.css">
+</head>
+<body>
+  <main class="s-app">
+    <header class="header s-header">
+      <a class="s-back" href="index.html">← Все игры</a>
+      <div class="header__row s-header__row">
+        <h1 class="title">Найди число</h1>
+        <span class="badge" id="s-badge">5 × 5</span>
+      </div>
+      <p class="subtitle" id="s-subtitle">Таблица Шульте · Числовая · Прямой порядок</p>
+    </header>
+
+    <section class="s-settings" id="s-settings" aria-label="Настройки игры">
+      <div class="s-panel">
+        <div class="s-panel__head">
+          <h2 class="s-panel__title">Настройки</h2>
+          <p class="s-panel__lead">Выберите параметры и нажмите «Старт».</p>
+        </div>
+
+        <div class="s-group">
+          <p class="s-group__label" id="s-size-label">Размер</p>
+          <div class="s-size-grid" id="s-size-grid" role="radiogroup" aria-labelledby="s-size-label">
+            <button class="s-pick s-pick--size" type="button" data-size="3" role="radio" aria-checked="false">3 × 3</button>
+            <button class="s-pick s-pick--size" type="button" data-size="4" role="radio" aria-checked="false">4 × 4</button>
+            <button class="s-pick s-pick--size is-active" type="button" data-size="5" role="radio" aria-checked="true">5 × 5</button>
+            <button class="s-pick s-pick--size" type="button" data-size="6" role="radio" aria-checked="false">6 × 6</button>
+            <button class="s-pick s-pick--size" type="button" data-size="7" role="radio" aria-checked="false">7 × 7</button>
+            <button class="s-pick s-pick--size" type="button" data-size="8" role="radio" aria-checked="false">8 × 8</button>
+            <button class="s-pick s-pick--size" type="button" data-size="9" role="radio" aria-checked="false">9 × 9</button>
+            <button class="s-pick s-pick--size" type="button" data-size="10" role="radio" aria-checked="false">10 × 10</button>
+          </div>
+        </div>
+
+        <div class="s-group">
+          <p class="s-group__label" id="s-type-label">Тип</p>
+          <div class="s-segment" id="s-type-segment" role="radiogroup" aria-labelledby="s-type-label">
+            <button class="s-pick s-pick--seg is-active" type="button" data-type="numeric" role="radio" aria-checked="true">Числовая</button>
+            <button class="s-pick s-pick--seg" type="button" data-type="letter" role="radio" aria-checked="false">Буквенная</button>
+          </div>
+        </div>
+
+        <div class="s-group">
+          <p class="s-group__label" id="s-order-label">Порядок символов</p>
+          <div class="s-segment s-segment--3" id="s-order-segment" role="radiogroup" aria-labelledby="s-order-label">
+            <button class="s-pick s-pick--seg is-active" type="button" data-order="forward" role="radio" aria-checked="true">Прямой</button>
+            <button class="s-pick s-pick--seg" type="button" data-order="reverse" role="radio" aria-checked="false">Обратный</button>
+            <button class="s-pick s-pick--seg" type="button" data-order="random" role="radio" aria-checked="false">Случайный</button>
+          </div>
+        </div>
+
+        <div class="s-group">
+          <p class="s-group__label" id="s-shuffle-label">Перемешивать при клике</p>
+          <div class="s-segment" id="s-shuffle-segment" role="radiogroup" aria-labelledby="s-shuffle-label">
+            <button class="s-pick s-pick--seg is-active" type="button" data-shuffle="on" role="radio" aria-checked="true">Да</button>
+            <button class="s-pick s-pick--seg" type="button" data-shuffle="off" role="radio" aria-checked="false">Нет</button>
+          </div>
+        </div>
+
+        <div class="s-record">
+          <span class="s-record__label">Рекорд для этих настроек:</span>
+          <span class="s-record__value" id="s-settings-record">—</span>
+        </div>
+
+        <div class="s-actions">
+          <button class="btn" id="s-start-btn" type="button">Старт</button>
+          <button class="btn btn--ghost" id="s-info-btn" type="button">Информация</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-game" id="s-game" hidden aria-label="Игра">
+      <div class="s-game-bar">
+        <div class="s-game-bar__stats">
+          <div class="s-stat s-stat--target">
+            <span class="s-stat__label">Найдите</span>
+            <span class="s-stat__value s-stat__value--target" id="s-target" aria-live="polite">1</span>
+          </div>
+          <div class="s-stat">
+            <span class="s-stat__label">Прогресс</span>
+            <span class="s-stat__value" id="s-progress">0 / 25</span>
+          </div>
+          <div class="s-stat">
+            <span class="s-stat__label">Время</span>
+            <span class="s-stat__value s-stat__value--time" id="s-timer">00:00</span>
+          </div>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="s-back-settings-btn" type="button">Настройки</button>
+      </div>
+
+      <div class="s-board-card">
+        <div class="s-board" id="s-board" role="grid" aria-label="Таблица Шульте">
+        </div>
+      </div>
+
+      <p class="s-tip">Фокусируйтесь на центре и ищите символы периферийным зрением.</p>
+    </section>
+
+    <footer class="footer s-footer">
+      <p class="hint">Таблица Шульте — тренировка внимания и периферийного зрения.</p>
+    </footer>
+  </main>
+
+  <div class="s-overlay" id="s-info-overlay" hidden>
+    <div class="s-modal" role="dialog" aria-modal="true" aria-labelledby="s-info-title">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">Справка</p>
+          <h2 class="s-modal__title" id="s-info-title">Таблица Шульте</h2>
+        </div>
+        <button class="s-modal__close" id="s-info-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="s-modal__body">
+        <p class="s-modal__text">
+          Таблица Шульте — квадратная таблица со случайно расположенными символами. Задача — находить их в заданном порядке как можно быстрее, не блуждая взглядом по всей таблице.
+        </p>
+        <h3 class="s-modal__subhead">Правила</h3>
+        <ul class="s-modal__list">
+          <li>Выберите размер, тип символов и порядок поиска в настройках.</li>
+          <li>Нажмите «Старт» — откроется поле и запустится таймер.</li>
+          <li>Находите символы в указанной последовательности и нажимайте на них.</li>
+          <li>Ошибка подсвечивается, но штрафа по времени нет.</li>
+          <li>Цель — пройти всю таблицу за минимальное время.</li>
+        </ul>
+        <p class="s-modal__tip">
+          <strong>Совет:</strong> держите взгляд около центра таблицы и старайтесь замечать нужные символы периферийным зрением — так тренировка работает лучше.
+        </p>
+        <div class="s-modal__author">
+          <span>Автор: <strong>@Re_Vadim</strong></span>
+          <a href="https://github.com/revadim" target="_blank" rel="noopener noreferrer">GitHub: github.com/revadim ↗</a>
+        </div>
+      </div>
+      <div class="s-modal__foot">
+        <button class="btn" id="s-info-ok" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="s-overlay" id="s-result-overlay" hidden>
+    <div class="s-modal s-modal--result" role="dialog" aria-modal="true" aria-labelledby="s-result-title">
+      <div class="s-modal__head s-modal__head--result">
+        <div>
+          <p class="s-modal__eyebrow">Игра завершена</p>
+          <h2 class="s-modal__title" id="s-result-title">Ваш результат</h2>
+        </div>
+      </div>
+      <div class="s-modal__body s-modal__body--result">
+        <p class="s-result__time" id="s-result-time">00:00</p>
+        <p class="s-result__record" id="s-result-record">Рекорд: —</p>
+        <p class="s-result__new" id="s-result-new" hidden>Новый рекорд!</p>
+      </div>
+      <div class="s-modal__foot s-modal__foot--result">
+        <button class="btn" id="s-play-again-btn" type="button">Играть</button>
+        <button class="btn btn--ghost" id="s-result-settings-btn" type="button">Настройки</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="schulte.js" defer></script>
+</body>
+</html>
