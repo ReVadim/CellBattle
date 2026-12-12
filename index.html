@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Мини-игры — Коридорчики и Таблица Шульте</title>
-  <meta name="description" content="Две браузерные игры для тренировки логики и внимания: Коридорчики и Таблица Шульте.">
+  <title>Мини-игры — Коридорчики, Таблица Шульте и Лабиринт</title>
+  <meta name="description" content="Три браузерные игры для тренировки логики и внимания: Коридорчики, Таблица Шульте и Лабиринт.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="hub.css">
@@ -23,7 +23,7 @@
     <section class="hub__grid" aria-label="Выбор игры">
       <a class="game-card game-card--corridor" href="corridor.html">
         <div class="game-card__cover">
-          <img src="assets/cover.png" alt="Обложка игры «Коридорчики»" loading="lazy">
+          <img src="assets/cover.png" alt="Обложка игры «Коридорчики»">
           <span class="game-card__badge">Стратегия</span>
         </div>
         <div class="game-card__body">
@@ -60,6 +60,30 @@
             <span>3×3 … 10×10</span>
             <span>2 уровня</span>
             <span>Рекорды</span>
+          </div>
+          <span class="game-card__cta">Играть <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="game-card game-card--maze" href="maze.html">
+        <div class="game-card__cover game-card__cover--maze">
+          <svg class="maze-art" viewBox="0 0 200 200" aria-hidden="true">
+            <rect x="20" y="20" width="160" height="160" rx="24" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.42)" stroke-width="2"/>
+            <path d="M34 100 H68 V56 H112 V96 H152 V148 H176" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="34" cy="100" r="9" fill="#fff"/>
+            <circle cx="176" cy="148" r="9" fill="#4ade80"/>
+          </svg>
+          <span class="game-card__badge">Логика</span>
+        </div>
+        <div class="game-card__body">
+          <h2 class="game-card__title">Лабиринт</h2>
+          <p class="game-card__text">
+            Пройдите случайный лабиринт стрелками клавиатуры. Три размера поля
+            и новый лабиринт при каждом запуске.
+          </p>
+          <div class="game-card__meta">
+            <span>10×10 … 20×20</span>
+            <span>2 уровня</span>
           </div>
           <span class="game-card__cta">Играть <span aria-hidden="true">→</span></span>
         </div>

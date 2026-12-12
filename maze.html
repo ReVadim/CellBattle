@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Лабиринт — браузерная игра: пройдите случайный идеальный лабиринт стрелками на клавиатуре. Два уровня сложности и три размера поля.">
+  <title>Лабиринт — найди выход</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="maze.css">
+</head>
+<body>
+  <main class="m-app">
+    <header class="header m-header">
+      <a class="m-back" href="index.html">← Все игры</a>
+      <div class="header__row m-header__row">
+        <h1 class="title">Лабиринт</h1>
+        <span class="badge" id="m-badge">2 уровня</span>
+      </div>
+      <p class="subtitle" id="m-subtitle">Найдите выход из случайного лабиринта.</p>
+    </header>
+
+    <section class="m-game" id="m-game" aria-label="Игровое поле">
+      <div class="m-game-bar">
+        <div class="m-game-bar__info">
+          <span class="m-level-label" id="m-level-label">Лёгкий · 10 × 10</span>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="m-settings-btn" type="button">Настройки</button>
+      </div>
+
+      <div class="m-board-card">
+        <div class="m-board" id="m-board" role="grid" aria-label="Лабиринт" tabindex="0">
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer m-footer">
+      <p class="hint">Используй стрелки для движения по лабиринту.</p>
+    </footer>
+  </main>
+
+  <div class="m-overlay" id="m-start-overlay">
+    <div class="m-modal m-modal--start" role="dialog" aria-modal="true" aria-labelledby="m-start-title">
+      <div class="m-modal__head m-modal__head--center">
+        <div>
+          <p class="m-modal__eyebrow">Мини-игра</p>
+          <h2 class="m-modal__title" id="m-start-title">Лабиринт</h2>
+        </div>
+      </div>
+
+      <div class="m-modal__body">
+        <div class="m-panel" id="m-panel-home">
+          <p class="m-modal__text m-modal__text--center">
+            Пройдите случайный лабиринт от входа слева до выхода справа.
+            Выберите уровень сложности и размер поля — каждый запуск создаёт новый маршрут.
+          </p>
+          <div class="m-start-actions">
+            <button class="btn m-start-actions__primary" id="m-start-game-btn" type="button">Начать игру</button>
+            <button class="btn btn--ghost" id="m-about-btn" type="button">Об игре</button>
+          </div>
+          <a class="m-card-link" href="index.html">← Все игры</a>
+        </div>
+
+        <div class="m-panel" id="m-panel-difficulty" hidden>
+          <p class="m-panel__label">Выберите уровень сложности</p>
+          <div class="m-difficulty-grid m-difficulty-grid--2">
+            <button class="m-difficulty" type="button" data-difficulty="easy">
+              <span class="m-difficulty__name">Лёгкий</span>
+              <span class="m-difficulty__size">след пути</span>
+            </button>
+            <button class="m-difficulty" type="button" data-difficulty="hard">
+              <span class="m-difficulty__name">Сложный</span>
+              <span class="m-difficulty__size">фон статичный</span>
+            </button>
+          </div>
+          <button class="m-text-btn" id="m-difficulty-back-btn" type="button">← Назад</button>
+        </div>
+
+        <div class="m-panel" id="m-panel-size" hidden>
+          <p class="m-panel__label" id="m-size-label">Размер поля</p>
+          <div class="m-difficulty-grid">
+            <button class="m-difficulty" type="button" data-size="10">
+              <span class="m-difficulty__name">10 × 10</span>
+              <span class="m-difficulty__size">100 клеток</span>
+            </button>
+            <button class="m-difficulty" type="button" data-size="14">
+              <span class="m-difficulty__name">14 × 14</span>
+              <span class="m-difficulty__size">196 клеток</span>
+            </button>
+            <button class="m-difficulty" type="button" data-size="20">
+              <span class="m-difficulty__name">20 × 20</span>
+              <span class="m-difficulty__size">400 клеток</span>
+            </button>
+          </div>
+          <button class="m-text-btn" id="m-size-back-btn" type="button">← Назад</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-overlay" id="m-about-overlay" hidden>
+    <div class="m-modal" role="dialog" aria-modal="true" aria-labelledby="m-about-title">
+      <div class="m-modal__head">
+        <div>
+          <p class="m-modal__eyebrow">Справка</p>
+          <h2 class="m-modal__title" id="m-about-title">Об игре</h2>
+        </div>
+        <button class="m-modal__close" id="m-about-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="m-modal__body">
+        <p class="m-modal__text">
+          «Лабиринт» — игра на внимание и ориентирование. На каждом уровне
+          создаётся случайный идеальный лабиринт: между любыми двумя клетками
+          есть ровно один путь.
+        </p>
+        <h3 class="m-modal__subhead">Правила</h3>
+        <ul class="m-modal__list">
+          <li>Старт — в произвольной клетке на левом или верхнем крае; вход отмечен открытой внешней стенкой.</li>
+          <li>Финиш — в произвольной клетке на правом или нижнем крае; выход тоже отмечен открытой стенкой.</li>
+          <li>Путь между стартом и финишем всегда не короче трети клеток поля.</li>
+          <li>В режиме «Лёгкий» каждый шаг закрашивает клетку, а шаг назад убирает закраску с покинутой; стартовая клетка закрашена.</li>
+          <li>В режиме «Сложный» фон поля статичный: двигается только маркер игрока.</li>
+          <li>Управляйте стрелками на клавиатуре. Зажмите стрелку, чтобы двигаться непрерывно.</li>
+          <li>Вход в конечную клетку завершает игру. Два уровня сложности и три размера: 10 × 10, 14 × 14, 20 × 20. Для каждого старта создаётся новый лабиринт.</li>
+          <li>После прохождения «Следующий уровень» ведёт 10×10 → 14×14 → 20×20 → 20×20 в сложном режиме; «Заново» перезапускает текущий уровень.</li>
+        </ul>
+        <p class="m-modal__tip">
+          <strong>Совет:</strong> в лёгком режиме, если зашли в тупик, просто вернитесь назад — след уберётся сам.
+        </p>
+        <div class="m-modal__author">
+          <span>Автор: <strong>@Re_Vadim</strong></span>
+          <a href="https://github.com/revadim" target="_blank" rel="noopener noreferrer">GitHub: github.com/revadim ↗</a>
+        </div>
+      </div>
+      <div class="m-modal__foot">
+        <button class="btn" id="m-about-ok" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-overlay" id="m-result-overlay" hidden>
+    <div class="m-modal m-modal--result" role="dialog" aria-modal="true" aria-labelledby="m-result-title">
+      <div class="m-modal__head m-modal__head--center">
+        <div>
+          <p class="m-modal__eyebrow">Игра завершена</p>
+          <h2 class="m-modal__title" id="m-result-title">Лабиринт пройден!</h2>
+        </div>
+      </div>
+      <div class="m-modal__body m-modal__body--result">
+        <p class="m-result__text" id="m-result-text">Вы нашли выход.</p>
+        <p class="m-result__meta" id="m-result-meta">Лёгкий · 10 × 10</p>
+      </div>
+      <div class="m-modal__foot m-modal__foot--result">
+        <button class="btn" id="m-next-level-btn" type="button">Следующий уровень</button>
+        <button class="btn btn--ghost" id="m-play-again-btn" type="button">Заново</button>
+        <button class="btn btn--ghost" id="m-result-settings-btn" type="button">Настройки</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="maze.js" defer></script>
+</body>
+</html>
