@@ -1191,18 +1191,60 @@ body {
   animation: popIn .24s cubic-bezier(.2, .9, .3, 1.15) both;
 }
 
+/* ---------- Декоративная доска «Коридорчиков» ---------- */
+
+.corridor-panel {
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, .30);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .13);
+  box-shadow:
+    0 26px 40px -22px rgba(15, 23, 42, .85),
+    inset 0 1px 0 rgba(255, 255, 255, .30);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.corridor-board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.corridor-surface {
+  filter: drop-shadow(0 5px 9px rgba(15, 23, 42, .18));
+}
+
 .about__hero {
   position: relative;
   height: 260px;
-  background: #0b1324;
+  overflow: hidden;
+  background:
+    radial-gradient(320px 190px at 84% 4%, rgba(248, 113, 113, .52), transparent 66%),
+    radial-gradient(280px 180px at 6% 100%, rgba(59, 130, 246, .48), transparent 66%),
+    linear-gradient(145deg, #0b1220 0%, #172554 48%, #7f1d1d 100%);
 }
 
-.about__cover {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.015);
+.about__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+  pointer-events: none;
+}
+
+.about__corridor-art {
+  position: absolute;
+  top: 46%;
+  right: 38px;
+  width: 310px;
+  max-width: 44%;
+  transform: translateY(-50%) rotate(-2deg);
 }
 
 .about__hero-shade {
@@ -1351,6 +1393,12 @@ body {
 @media (hover: none) and (pointer: coarse) {
   .about__hero {
     height: 180px;
+  }
+
+  .about__corridor-art {
+    top: 42%;
+    right: 16px;
+    max-width: 42%;
   }
 
   .about__hero-text {

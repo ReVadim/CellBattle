@@ -182,7 +182,41 @@
     <div class="about" id="about" hidden>
       <div class="about__card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
         <div class="about__hero">
-          <img class="about__cover" src="assets/cover.png" alt="Обложка игры Коридорчики — захват клеток">
+          <div class="corridor-panel about__corridor-art" aria-hidden="true">
+            <svg class="corridor-board" viewBox="0 0 220 160">
+              <defs>
+                <linearGradient id="corridor-red" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f87171" />
+                  <stop offset="1" stop-color="#dc2626" />
+                </linearGradient>
+                <linearGradient id="corridor-blue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#60a5fa" />
+                  <stop offset="1" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+
+              <rect class="corridor-surface" x="14" y="8" width="192" height="144" rx="12" fill="#f8fafc" stroke="rgba(15, 23, 42, .10)" />
+
+              <g stroke="rgba(15, 23, 42, .12)" stroke-width="1">
+                <path d="M62 16V144M94 16V144M126 16V144M158 16V144" />
+                <path d="M30 48H190M30 80H190M30 112H190" />
+              </g>
+
+              <rect x="62" y="80" width="32" height="32" fill="url(#corridor-red)" />
+              <rect x="126" y="48" width="32" height="32" fill="url(#corridor-blue)" />
+              <rect x="126" y="80" width="32" height="32" fill="url(#corridor-blue)" />
+
+              <g fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M62 48H126V112H190" />
+                <path d="M30 80H94V144H190" />
+                <path d="M62 80V112H94" />
+                <path d="M126 48H158V112H126" />
+                <path d="M126 80H158" />
+                <path d="M30 16H62V48" />
+                <path d="M30 112V144H62" />
+              </g>
+            </svg>
+          </div>
           <div class="about__hero-shade"></div>
           <div class="about__hero-text">
             <p class="about__eyebrow">Стратегическая игра</p>

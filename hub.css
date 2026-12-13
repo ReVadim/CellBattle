@@ -162,6 +162,38 @@
   transform: translateX(3px);
 }
 
+/* ---------- Обложка «Коридорчиков» ---------- */
+
+.game-card__cover--corridor {
+  background:
+    radial-gradient(320px 190px at 84% 4%, rgba(248, 113, 113, .52), transparent 66%),
+    radial-gradient(280px 180px at 6% 100%, rgba(59, 130, 246, .48), transparent 66%),
+    linear-gradient(145deg, #0b1220 0%, #172554 48%, #7f1d1d 100%);
+}
+
+.game-card__cover--corridor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+  pointer-events: none;
+}
+
+.corridor-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 252px;
+  max-width: 82%;
+  transform: translate(-50%, -50%) rotate(-2.5deg);
+}
+
 /* ---------- Обложка «Таблицы Шульте» ---------- */
 
 .game-card__cover--schulte {
@@ -393,6 +425,12 @@
 
   .game-card__cover {
     height: 176px;
+  }
+
+  .corridor-art {
+    width: 214px;
+    padding: 7px;
+    border-radius: 14px;
   }
 
   .schulte-art {
