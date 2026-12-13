@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Тренажер Келли — простые арифметические примеры на время. Сложение, вычитание, умножение и деление, рекорды по 20, 30, 50 и 100 примерам.">
+  <meta name="description" content="Тренажер Келли — простые арифметические примеры на время. Сложение, вычитание, умножение и деление, рекорды по 10, 20, 30, 50, 80 и 100 примерам.">
   <title>Тренажер Келли — устный счёт на время</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -30,15 +30,13 @@
 
         <div class="k-menu-grid">
           <button class="k-menu-btn k-menu-btn--accent" id="k-menu-start" type="button">
-            <span class="k-menu-btn__icon" aria-hidden="true">▶</span>
             <span class="k-menu-btn__body">
               <span class="k-menu-btn__title">Старт</span>
-              <span class="k-menu-btn__text">20, 30, 50 или 100 примеров</span>
+              <span class="k-menu-btn__text">10, 20, 30, 50, 80 или 100 примеров</span>
             </span>
           </button>
 
           <button class="k-menu-btn" id="k-menu-info" type="button">
-            <span class="k-menu-btn__icon" aria-hidden="true">i</span>
             <span class="k-menu-btn__body">
               <span class="k-menu-btn__title">Информация</span>
               <span class="k-menu-btn__text">Правила и советы</span>
@@ -46,7 +44,6 @@
           </button>
 
           <button class="k-menu-btn" id="k-menu-records" type="button">
-            <span class="k-menu-btn__icon" aria-hidden="true">★</span>
             <span class="k-menu-btn__body">
               <span class="k-menu-btn__title">Таблица рекордов</span>
               <span class="k-menu-btn__text">Лучшее время по упражнениям</span>
@@ -65,6 +62,11 @@
         </div>
 
         <div class="k-level-grid" id="k-level-grid">
+          <button class="k-level" type="button" data-count="10">
+            <span class="k-level__num">10</span>
+            <span class="k-level__label">примеров</span>
+            <span class="k-level__best">Рекорд: —</span>
+          </button>
           <button class="k-level" type="button" data-count="20">
             <span class="k-level__num">20</span>
             <span class="k-level__label">примеров</span>
@@ -77,6 +79,11 @@
           </button>
           <button class="k-level" type="button" data-count="50">
             <span class="k-level__num">50</span>
+            <span class="k-level__label">примеров</span>
+            <span class="k-level__best">Рекорд: —</span>
+          </button>
+          <button class="k-level" type="button" data-count="80">
+            <span class="k-level__num">80</span>
             <span class="k-level__label">примеров</span>
             <span class="k-level__best">Рекорд: —</span>
           </button>
@@ -101,14 +108,20 @@
               <span class="k-progress__fill" id="k-progress-fill"></span>
             </span>
             <span class="k-stat__label">Прогресс</span>
-            <span class="k-stat__value" id="k-progress">0 / 20</span>
+            <span class="k-stat__value" id="k-progress">0 / 10</span>
           </div>
           <div class="k-stat k-stat--errors">
             <span class="k-stat__label">Ошибок</span>
             <span class="k-stat__value k-stat__value--errors" id="k-errors">0</span>
           </div>
         </div>
-        <button class="btn btn--ghost btn--sm" id="k-exit-btn" type="button">В меню</button>
+        <button class="btn btn--ghost k-exit" id="k-exit-btn" type="button" aria-label="В меню" title="В меню">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8" />
+            <path d="M12 12h9" />
+            <path d="m17 7 5 5-5 5" />
+          </svg>
+        </button>
       </div>
 
       <div class="k-card" id="k-card">
@@ -153,12 +166,12 @@
         </p>
         <h3 class="k-modal__subhead">Правила</h3>
         <ul class="k-modal__list">
-          <li>Нажмите «Старт» и выберите упражнение: 20, 30, 50 или 100 примеров.</li>
+          <li>Нажмите «Старт» и выберите упражнение: 10, 20, 30, 50, 80 или 100 примеров.</li>
           <li>Таймер запускается сразу после выбора упражнения.</li>
           <li>Вводите ответ цифрами на экранной или обычной клавиатуре. Ответ содержит одну или две цифры.</li>
-          <li>Ответ проверяется по мере ввода: как только набранное число перестаёт быть началом правильного ответа, это ошибка.</li>
-          <li>При ошибке ответ стирается, пример остаётся тем же. Счётчик ошибок увеличивается на единицу.</li>
-          <li>При правильном ответе сразу появляется следующий пример. Отрицательных ответов нет.</li>
+          <li>Однозначный ответ проверяется сразу. Двузначный — только после ввода второй цифры.</li>
+          <li>При ошибке ответ ненадолго подсвечивается красным, затем стирается, а пример остаётся тем же. Счётчик ошибок увеличивается на единицу.</li>
+          <li>При правильном ответе он подсвечивается зелёным, после чего появляется следующий пример. Отрицательных ответов нет.</li>
           <li>Прогресс, время и ошибки всегда видны над полем.</li>
           <li>В конце раунда показывается время, количество ошибок и новый рекорд, если он установлен.</li>
         </ul>
@@ -192,6 +205,7 @@
             <tr>
               <th scope="col">Вид</th>
               <th scope="col">Игр</th>
+              <th scope="col">Среднее время</th>
               <th scope="col">Лучшее время</th>
             </tr>
           </thead>
@@ -202,7 +216,8 @@
           в этом браузере.
         </p>
       </div>
-      <div class="k-modal__foot">
+      <div class="k-modal__foot k-modal__foot--records">
+        <button class="btn btn--ghost k-reset-btn" id="k-reset-btn" type="button">Стереть результаты</button>
         <button class="btn" id="k-records-ok" type="button">Понятно</button>
       </div>
     </div>
@@ -213,7 +228,7 @@
       <div class="k-modal__head k-modal__head--center">
         <p class="k-modal__eyebrow">Раунд завершён</p>
         <h2 class="k-modal__title" id="k-result-title">Ваш результат</h2>
-        <p class="k-result__level" id="k-result-level">20 примеров</p>
+        <p class="k-result__level" id="k-result-level">10 примеров</p>
       </div>
       <div class="k-modal__body">
         <dl class="k-result">

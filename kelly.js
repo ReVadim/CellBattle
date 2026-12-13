@@ -3,9 +3,10 @@
 
   const $ = (id) => document.getElementById(id);
 
-  const COUNTS = [20, 30, 50, 100];
-  const STORAGE_KEY = "kelly-stats-v1";
-  const MAX_ANSWER_DIGITS = 2;
+  const COUNTS = [10, 20, 30, 50, 80, 100];
+  const STORAGE_KEY = "kelly-stats-v2";
+  const CORRECT_DELAY_MS = 320;
+  const WRONG_DELAY_MS = 380;
 
   // ---------- Elements ----------
   const badgeEl = $("k-badge");
@@ -41,6 +42,7 @@
   const recordsClose = $("k-records-close");
   const recordsOk = $("k-records-ok");
   const recordsBody = $("k-records-body");
+  const resetBtn = $("k-reset-btn");
 
   const resultOverlay = $("k-result-overlay");
   const resultLevelEl = $("k-result-level");
@@ -65,6 +67,10 @@
   let timerId = 0;
   let lastExampleKey = "";
   let cardPulseTimer = 0;
+  let inputLocked = false;
+  let feedbackTimer = 0;
+  let resetConfirmPending = false;
+  let resetConfirmTimer = 0;
   let lastFocusedBeforeModal = null;
 
   // ---------- Utilities ----------
@@ -83,7 +89,7 @@
   function emptyStats() {
     const stats = {};
     COUNTS.forEach((value) => {
-      stats[value] = { games: 0, bestMs: null };
+      stats[value] = { games: 0, totalMs: 0, bestMs: null };
     });
     return stats;
   }
@@ -101,11 +107,19 @@
         if (!item || typeof item !== "object") return;
         const games = Number(item.games);
         const best = Number(item.bestMs);
+        const total = Number(item.totalMs);
+
         if (Number.isFinite(games) && games >= 0) {
           stats[value].games = Math.floor(games);
         }
         if (Number.isFinite(best) && best > 0) {
           stats[value].bestMs = best;
+        }
+        if (Number.isFinite(total) && total > 0) {
+          stats[value].totalMs = total;
+        } else if (stats[value].bestMs !== null && stats[value].games > 0) {
+          // Old records did not store the total time: approximate it with the best time.
+          stats[value].totalMs = stats[value].bestMs * stats[value].games;
         }
       });
     } catch (e) {
@@ -150,13 +164,53 @@
       const gamesCell = document.createElement("td");
       gamesCell.textContent = String(item.games);
 
+      const averageCell = document.createElement("td");
+      averageCell.className = "k-table__time";
+      averageCell.textContent = item.games > 0
+        ? formatTime(Math.round(item.totalMs / item.games))
+        : "00:00";
+
       const bestCell = document.createElement("td");
       bestCell.className = "k-table__time";
       bestCell.textContent = item.bestMs === null ? "00:00" : formatTime(item.bestMs);
 
-      row.append(head, gamesCell, bestCell);
+      row.append(head, gamesCell, averageCell, bestCell);
       recordsBody.appendChild(row);
     });
+  }
+
+  function cancelResetConfirm() {
+    if (resetConfirmTimer) {
+      window.clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = 0;
+    }
+    resetConfirmPending = false;
+    resetBtn.textContent = "Стереть результаты";
+    resetBtn.classList.remove("is-confirming");
+  }
+
+  function handleResetClick() {
+    if (!resetConfirmPending) {
+      resetConfirmPending = true;
+      resetBtn.textContent = "Точно стереть?";
+      resetBtn.classList.add("is-confirming");
+      resetConfirmTimer = window.setTimeout(cancelResetConfirm, 3000);
+      return;
+    }
+
+    if (resetConfirmTimer) {
+      window.clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = 0;
+    }
+
+    const stats = emptyStats();
+    writeStats(stats);
+    renderRecords(stats);
+    updateLevelBests(stats);
+
+    resetConfirmPending = false;
+    resetBtn.textContent = "Стереть результаты";
+    resetBtn.classList.remove("is-confirming");
   }
 
   // ---------- Screens ----------
@@ -220,13 +274,13 @@
       // Multiplication table: answer <= 81.
       const a = randInt(2, 9);
       const b = randInt(2, 9);
-      return { a, b, op: "*", answer: a * b };
+      return { a, b, op: "×", answer: a * b };
     }
 
     // Division: integer quotient, answer <= 81.
     const b = randInt(2, 9);
     const answer = randInt(2, 9);
-    return { a: b * answer, b, op: "/", answer };
+    return { a: b * answer, b, op: "÷", answer };
   }
 
   function buildExample() {
@@ -245,7 +299,9 @@
   // ---------- Rendering ----------
   function renderExample() {
     input = "";
+    inputLocked = false;
     exprEl.textContent = current.a + " " + current.op + " " + current.b + " =";
+    answerEl.classList.remove("is-correct", "is-wrong");
     renderAnswer();
   }
 
@@ -278,7 +334,15 @@
     cardPulseTimer = window.setTimeout(() => {
       cardEl.classList.remove(className);
       cardPulseTimer = 0;
-    }, 260);
+    }, 350);
+  }
+
+  function clearFeedbackTimer() {
+    if (feedbackTimer) {
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = 0;
+    }
+    inputLocked = false;
   }
 
   // ---------- Timer ----------
@@ -312,6 +376,7 @@
 
   // ---------- Round flow ----------
   function resetRoundState() {
+    clearFeedbackTimer();
     running = false;
     stopTimerInterval();
     elapsedMs = 0;
@@ -320,6 +385,7 @@
     input = "";
     current = null;
     lastExampleKey = "";
+    answerEl.classList.remove("is-correct", "is-wrong");
     updateTimerDisplay();
     updateProgress();
     updateErrors();
@@ -328,6 +394,7 @@
 
   function startRound(nextCount) {
     closeResult();
+    clearFeedbackTimer();
 
     count = COUNTS.indexOf(nextCount) >= 0 ? nextCount : COUNTS[0];
     solvedCount = 0;
@@ -348,43 +415,67 @@
   }
 
   function handleDigit(digit) {
-    if (!running || !current) return;
-    if (input.length >= MAX_ANSWER_DIGITS) return;
+    if (!running || !current || inputLocked) return;
+
+    const answerText = String(current.answer);
+    if (input.length >= answerText.length) return;
 
     input += digit;
     renderAnswer();
 
-    const answerText = String(current.answer);
+    // A two-digit answer is checked only after the second digit is entered.
+    if (input.length < answerText.length) return;
 
     if (input === answerText) {
+      inputLocked = true;
       solvedCount += 1;
       updateProgress();
       pulseCard("is-correct");
-      input = "";
+      answerEl.classList.add("is-correct");
 
-      if (solvedCount >= count) {
-        finishRound();
-        return;
-      }
+      feedbackTimer = window.setTimeout(() => {
+        feedbackTimer = 0;
+        if (!running) {
+          inputLocked = false;
+          return;
+        }
 
-      current = buildExample();
-      renderExample();
+        input = "";
+        answerEl.classList.remove("is-correct");
+
+        if (solvedCount >= count) {
+          finishRound();
+          return;
+        }
+
+        current = buildExample();
+        renderExample();
+      }, CORRECT_DELAY_MS);
       return;
     }
 
-    // Still a possible beginning of the right answer — wait for the next digit.
-    if (answerText.startsWith(input)) return;
-
-    // Any other number can no longer become the correct answer.
+    inputLocked = true;
     errorCount += 1;
     updateErrors();
-    input = "";
-    renderAnswer();
     pulseCard("is-wrong");
+    answerEl.classList.add("is-wrong");
+
+    feedbackTimer = window.setTimeout(() => {
+      feedbackTimer = 0;
+      if (!running) {
+        inputLocked = false;
+        return;
+      }
+
+      input = "";
+      answerEl.classList.remove("is-wrong");
+      renderAnswer();
+      inputLocked = false;
+    }, WRONG_DELAY_MS);
   }
 
   function handleBackspace() {
-    if (!running || input === "") return;
+    if (!running || inputLocked || input === "") return;
     input = input.slice(0, -1);
     renderAnswer();
   }
@@ -398,6 +489,7 @@
     const isNewRecord = previousBest === null || elapsedMs < previousBest;
 
     stats[count].games += 1;
+    stats[count].totalMs += elapsedMs;
     if (isNewRecord) {
       stats[count].bestMs = elapsedMs;
     }
@@ -469,11 +561,13 @@
   }
 
   function openRecords() {
+    cancelResetConfirm();
     renderRecords(readStats());
     openOverlay(recordsOverlay);
   }
 
   function closeRecords() {
+    cancelResetConfirm();
     closeOverlay(recordsOverlay);
   }
 
@@ -587,6 +681,7 @@
 
     recordsClose.addEventListener("click", closeRecords);
     recordsOk.addEventListener("click", closeRecords);
+    resetBtn.addEventListener("click", handleResetClick);
     recordsOverlay.addEventListener("click", onOverlayBackdropClick);
 
     resultOverlay.addEventListener("click", onOverlayBackdropClick);
