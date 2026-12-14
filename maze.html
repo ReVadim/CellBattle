@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Лабиринт — браузерная игра: пройдите случайный идеальный лабиринт стрелками на клавиатуре. Два уровня сложности и три размера поля.">
+  <meta name="description" content="Лабиринт — браузерная игра: пройдите случайный идеальный лабиринт стрелками на клавиатуре или экранными кнопками. Два уровня сложности и три размера поля.">
   <title>Лабиринт — найди выход</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -29,14 +29,23 @@
         <button class="btn btn--ghost btn--sm" id="m-settings-btn" type="button">Настройки</button>
       </div>
 
-      <div class="m-board-card">
-        <div class="m-board" id="m-board" role="grid" aria-label="Лабиринт" tabindex="0">
+      <div class="m-play">
+        <div class="m-board-card">
+          <div class="m-board" id="m-board" role="grid" aria-label="Лабиринт" tabindex="0">
+          </div>
+        </div>
+
+        <div class="m-dpad" id="m-dpad" role="group" aria-label="Управление движением">
+          <button class="m-dpad__btn m-dpad__btn--up" type="button" data-dir="up" aria-label="Вверх">↑</button>
+          <button class="m-dpad__btn m-dpad__btn--left" type="button" data-dir="left" aria-label="Влево">←</button>
+          <button class="m-dpad__btn m-dpad__btn--right" type="button" data-dir="right" aria-label="Вправо">→</button>
+          <button class="m-dpad__btn m-dpad__btn--down" type="button" data-dir="down" aria-label="Вниз">↓</button>
         </div>
       </div>
     </section>
 
     <footer class="footer m-footer">
-      <p class="hint">Используй стрелки для движения по лабиринту.</p>
+      <p class="hint">Используй стрелки клавиатуры или кнопки на экране.</p>
     </footer>
   </main>
 
@@ -122,7 +131,7 @@
           <li>Путь между стартом и финишем всегда не короче трети клеток поля.</li>
           <li>В режиме «Лёгкий» каждый шаг закрашивает клетку, а шаг назад убирает закраску с покинутой; стартовая клетка закрашена.</li>
           <li>В режиме «Сложный» фон поля статичный: двигается только маркер игрока.</li>
-          <li>Управляйте стрелками на клавиатуре. Зажмите стрелку, чтобы двигаться непрерывно.</li>
+          <li>Управляйте стрелками на клавиатуре или экранными кнопками-стрелками. Зажмите стрелку, чтобы двигаться непрерывно.</li>
           <li>Вход в конечную клетку завершает игру. Два уровня сложности и три размера: 10 × 10, 14 × 14, 20 × 20. Для каждого старта создаётся новый лабиринт.</li>
           <li>После прохождения «Следующий уровень» ведёт 10×10 → 14×14 → 20×20 → 20×20 в сложном режиме; «Заново» перезапускает текущий уровень.</li>
         </ul>

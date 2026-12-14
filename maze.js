@@ -8,6 +8,7 @@
   const subtitleEl = $("m-subtitle");
   const levelLabelEl = $("m-level-label");
   const boardEl = $("m-board");
+  const dpadEl = $("m-dpad");
 
   const startOverlay = $("m-start-overlay");
   const panelHome = $("m-panel-home");
@@ -39,6 +40,13 @@
 
   const MOVE_INTERVAL_MS = 120;
 
+  const DIRECTION_BY_NAME = {
+    up: { dr: -1, dc: 0 },
+    down: { dr: 1, dc: 0 },
+    left: { dr: 0, dc: -1 },
+    right: { dr: 0, dc: 1 }
+  };
+
   // ---------- State ----------
   let selectedDifficulty = "easy";
   let config = { size: 10, difficulty: "easy", difficultyName: "Лёгкий" };
@@ -53,6 +61,8 @@
   let finished = false;
   let activeKey = null;
   let moveIntervalId = 0;
+  let dpadPointerAt = 0;
+  let dpadPointerActive = false;
   let lastFocusedBeforeModal = null;
   let playerToken = null;
 
@@ -438,15 +448,23 @@
     }
   }
 
+  function clearDpadPressed() {
+    if (!dpadEl) return;
+    dpadEl.querySelectorAll(".is-pressed").forEach((btn) => {
+      btn.classList.remove("is-pressed");
+    });
+  }
+
   function stopMoveInterval() {
     if (moveIntervalId) {
       window.clearInterval(moveIntervalId);
       moveIntervalId = 0;
     }
     activeKey = null;
+    clearDpadPressed();
   }
 
-  function startMoveInterval(key) {
+  function startMoveInterval(key, fixedDir) {
     stopMoveInterval();
     activeKey = key;
     moveIntervalId = window.setInterval(() => {
@@ -454,7 +472,7 @@
         stopMoveInterval();
         return;
       }
-      const dir = directionFromKey(activeKey);
+      const dir = fixedDir || directionFromKey(activeKey);
       if (!dir) {
         stopMoveInterval();
         return;
@@ -483,6 +501,9 @@
     if (!running || finished) return;
     if (isAnyModalOpen()) return;
 
+    // The keyboard takes over from a held on-screen button.
+    dpadPointerActive = false;
+
     // Immediate single step.
     tryMove(dir.dr, dir.dc);
 
@@ -504,12 +525,65 @@
     }
   }
 
+  function dpadButtonFromEvent(ev) {
+    if (!dpadEl || !(ev.target instanceof Element)) return null;
+    const btn = ev.target.closest("[data-dir]");
+    return btn && dpadEl.contains(btn) ? btn : null;
+  }
+
+  function handleDpadPointerDown(ev) {
+    const btn = dpadButtonFromEvent(ev);
+    if (!btn) return;
+
+    // Keep the press from selecting text, scrolling the page or firing a
+    // synthetic click that would move the player twice.
+    ev.preventDefault();
+    dpadPointerAt = Date.now();
+
+    if (!running || finished || isAnyModalOpen()) return;
+
+    const dir = DIRECTION_BY_NAME[btn.dataset.dir];
+    if (!dir) return;
+
+    dpadPointerActive = true;
+    tryMove(dir.dr, dir.dc);
+    if (!running || finished || isAnyModalOpen()) {
+      stopMoveInterval();
+      dpadPointerActive = false;
+      return;
+    }
+
+    startMoveInterval("dpad:" + btn.dataset.dir, dir);
+    btn.classList.add("is-pressed");
+  }
+
+  function handleDpadPointerUp() {
+    if (!dpadPointerActive) return;
+    dpadPointerActive = false;
+    stopMoveInterval();
+  }
+
+  function handleDpadClick(ev) {
+    const btn = dpadButtonFromEvent(ev);
+    if (!btn) return;
+
+    // Touch and pen presses already move on pointerdown.
+    if (Date.now() - dpadPointerAt < 600) return;
+    if (!running || finished || isAnyModalOpen()) return;
+
+    const dir = DIRECTION_BY_NAME[btn.dataset.dir];
+    if (!dir) return;
+    tryMove(dir.dr, dir.dc);
+  }
+
   function handleWindowBlur() {
+    dpadPointerActive = false;
     stopMoveInterval();
   }
 
   function handleVisibilityChange() {
     if (document.hidden) {
+      dpadPointerActive = false;
       stopMoveInterval();
     }
   }
@@ -864,6 +938,14 @@
     resultSettingsBtn.addEventListener("click", () => {
       goToDifficultyPanel();
     });
+
+    if (dpadEl) {
+      dpadEl.addEventListener("pointerdown", handleDpadPointerDown);
+      dpadEl.addEventListener("click", handleDpadClick);
+      dpadEl.addEventListener("contextmenu", (ev) => ev.preventDefault());
+      document.addEventListener("pointerup", handleDpadPointerUp);
+      document.addEventListener("pointercancel", handleDpadPointerUp);
+    }
 
     document.addEventListener("keydown", handleDocumentKeydown);
     document.addEventListener("keyup", handleKeyUp);

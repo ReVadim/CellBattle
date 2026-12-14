@@ -150,6 +150,83 @@
   z-index: 2;
 }
 
+/* ---------- Touch controls ---------- */
+
+.m-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.m-dpad {
+  display: none;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 8px;
+  justify-content: center;
+  margin: 14px auto 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.m-dpad__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #dbe4f0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #f3f7fc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 2px 6px rgba(15, 23, 42, .10);
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+
+.m-dpad__btn:hover {
+  border-color: rgba(37, 99, 235, .40);
+  background: #f7faff;
+}
+
+.m-dpad__btn:active,
+.m-dpad__btn.is-pressed {
+  transform: scale(.95);
+  border-color: rgba(37, 99, 235, .55);
+  background: #e8f0ff;
+  box-shadow: inset 0 2px 5px rgba(37, 99, 235, .18);
+  color: #1d4ed8;
+}
+
+.m-dpad__btn:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, .55);
+  outline-offset: 2px;
+}
+
+.m-dpad__btn--up {
+  grid-area: 1 / 2;
+}
+
+.m-dpad__btn--left {
+  grid-area: 2 / 1;
+}
+
+.m-dpad__btn--right {
+  grid-area: 2 / 3;
+}
+
+.m-dpad__btn--down {
+  grid-area: 3 / 2;
+}
+
 .m-footer {
   margin-top: 14px;
 }
@@ -558,6 +635,39 @@ body.m-modal-open {
 @media (min-width: 900px) and (min-height: 700px) {
   .m-board {
     --m-board-size: min(72vh, 700px, 94vw - 120px);
+  }
+}
+
+/* Touch devices: show on-screen arrows and make room for them. */
+@media (hover: none) and (pointer: coarse) {
+  .m-dpad {
+    display: grid;
+  }
+
+  .m-board {
+    --m-board-size: min(92vw - 32px, 40vh, 520px);
+  }
+
+  .m-footer {
+    margin-top: 10px;
+  }
+}
+
+/* Touch landscape: board and arrows side by side. */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 560px) {
+  .m-play {
+    flex-direction: row;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .m-board {
+    --m-board-size: min(56vw, 72vh, 520px);
+  }
+
+  .m-dpad {
+    flex-shrink: 0;
+    margin: 0;
   }
 }
 
